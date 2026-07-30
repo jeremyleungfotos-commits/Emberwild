@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Emberwild – ein eigenständiges prozedurales Voxel-Survival-Spiel."
+    />
+    <meta name="theme-color" content="#e8782d" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./embermark.svg" type="image/svg+xml" />
+    <title>Emberwild</title>
+  </head>
+  <body>
+    <div id="app">
+      <div id="game-shell" aria-label="3D-Spielwelt"></div>
+
+      <section id="boot-screen" class="screen active" aria-live="polite">
+        <div class="boot-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <p class="eyebrow">AESTRA SYSTEMS</p>
+        <h1>EMBERWILD</h1>
+        <p id="boot-status">Weltenkern wird vorbereitet …</p>
+        <div class="progress-track"><i id="boot-progress"></i></div>
+      </section>
+
+      <section id="main-menu" class="screen menu-screen" aria-label="Hauptmenü">
+        <div class="menu-atmosphere" aria-hidden="true">
+          <i class="orb orb-a"></i><i class="orb orb-b"></i><i class="orb orb-c"></i>
+        </div>
+        <header class="brand">
+          <p class="eyebrow">SHARDS OF AESTRA</p>
+          <h1><span>EMBER</span>WILD</h1>
+          <p class="tagline">Baue. Erkunde. Entfache eine verlorene Welt.</p>
+        </header>
+
+        <nav class="menu-actions" aria-label="Spielaktionen">
+          <button id="continue-btn" class="primary" disabled>
+            <span class="button-icon">▶</span>
+            <span><b>Fortsetzen</b><small id="continue-label">Keine Welt vorhanden</small></span>
+          </button>
+          <button id="new-world-btn">
+            <span class="button-icon">✦</span>
+            <span><b>Neue Welt</b><small>Einen neuen Weltenkern formen</small></span>
+          </button>
+          <button id="worlds-btn">
+            <span class="button-icon">◫</span>
+            <span><b>Welten</b><small>Gespeicherte Expeditionen</small></span>
+          </button>
+          <button id="settings-btn">
+            <span class="button-icon">⚙</span>
+            <span><b>Einstellungen</b><small>Grafik, Audio und Steuerung</small></span>
+          </button>
+        </nav>
+
+        <footer class="menu-footer">
+          <span>EXPANDED EXPEDITION · v0.2.0</span>
+          <button id="install-btn" class="text-button" hidden>Als App installieren</button>
+          <span>Alle visuellen Inhalte prozedural erstellt</span>
+        </footer>
+      </section>
+
+      <dialog id="world-dialog" class="panel-dialog">
+        <form method="dialog" id="world-form">
+          <div class="dialog-heading">
+            <div>
+              <p class="eyebrow">WELTENKERN</p>
+              <h2>Neue Expedition</h2>
+            </div>
+            <button value="cancel" class="icon-button" aria-label="Schliessen">×</button>
+          </div>
+
+          <label class="field">
+            <span>Weltname</span>
+            <input id="world-name" maxlength="32" value="Mein Emberwild" autocomplete="off" />
+          </label>
+
+          <label class="field">
+            <span>Seed <small>leer = zufällig</small></span>
+            <input id="world-seed" maxlength="48" placeholder="z. B. amber-horizon" autocomplete="off" />
+          </label>
+
+          <fieldset class="choice-grid">
+            <legend>Spielmodus</legend>
+            <label>
+              <input type="radio" name="mode" value="survival" checked />
+              <span><b>Überleben</b><small>Ressourcen, Hunger und Gefahren</small></span>
+            </label>
+            <label>
+              <input type="radio" name="mode" value="creative" />
+              <span><b>Freies Formen</b><small>Flug und unbegrenzte Bausteine</small></span>
+            </label>
+            <label>
+              <input type="radio" name="mode" value="hardcore" />
+              <span><b>Letzte Glut</b><small>Ein Leben, höchste Gefahr</small></span>
+            </label>
+          </fieldset>
+
+          <label class="field">
+            <span>Schwierigkeit</span>
+            <select id="world-difficulty">
+              <option value="peaceful">Friedlich</option>
+              <option value="easy">Leicht</option>
+              <option value="normal" selected>Normal</option>
+              <option value="hard">Schwer</option>
+            </select>
+          </label>
+
+          <div class="seed-preview" aria-hidden="true">
+            <div class="preview-sun"></div>
+            <div class="preview-ridge ridge-back"></div>
+            <div class="preview-ridge ridge-front"></div>
+            <span>Jeder Seed erschafft dieselbe Landschaft erneut.</span>
+          </div>
+
+          <div class="dialog-actions">
+            <button value="cancel" class="subtle">Abbrechen</button>
+            <button id="create-world-btn" value="default" class="primary">Welt entzünden</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog id="worlds-dialog" class="panel-dialog wide-dialog">
+        <form method="dialog">
+          <div class="dialog-heading">
+            <div><p class="eyebrow">ARCHIV</p><h2>Deine Welten</h2></div>
+            <button value="cancel" class="icon-button" aria-label="Schliessen">×</button>
+          </div>
+          <div id="world-list" class="world-list"></div>
+        </form>
+      </dialog>
+
+      <dialog id="settings-dialog" class="panel-dialog wide-dialog">
+        <form method="dialog">
+          <div class="dialog-heading">
+            <div><p class="eyebrow">SYSTEM</p><h2>Einstellungen</h2></div>
+            <button value="cancel" class="icon-button" aria-label="Schliessen">×</button>
+          </div>
+          <div class="settings-layout">
+            <nav class="settings-tabs">
+              <button type="button" class="active" data-tab="graphics">Grafik</button>
+              <button type="button" data-tab="controls">Steuerung</button>
+              <button type="button" data-tab="audio">Audio</button>
+              <button type="button" data-tab="accessibility">Barrierefreiheit</button>
+            </nav>
+            <div class="settings-pages">
+              <section class="settings-page active" data-page="graphics">
+                <label class="setting"><span>Sichtweite <output id="render-distance-output">3 Chunks</output></span><input id="render-distance" type="range" min="1" max="4" value="3" /></label>
+                <label class="setting"><span>Sichtfeld <output id="fov-output">75°</output></span><input id="fov" type="range" min="60" max="100" value="75" /></label>
+                <label class="setting"><span>Helligkeit <output id="brightness-output">125%</output></span><input id="brightness" type="range" min="75" max="160" step="5" value="125" /></label>
+                <label class="setting toggle"><span><b>Weiche Schatten</b><small>Erhöht die visuelle Tiefe</small></span><input id="shadows" type="checkbox" checked /></label>
+              </section>
+              <section class="settings-page" data-page="controls">
+                <label class="setting"><span>Maus-Empfindlichkeit <output id="sensitivity-output">50%</output></span><input id="sensitivity" type="range" min="10" max="100" value="50" /></label>
+                <div class="keymap">
+                  <span>Bewegen <kbd>W A S D</kbd></span><span>Springen <kbd>LEER</kbd></span>
+                  <span>Sprinten <kbd>SHIFT</kbd></span><span>Inventar <kbd>E</kbd></span>
+                  <span>Perspektive <kbd>V</kbd></span><span>Pause <kbd>ESC</kbd></span>
+                </div>
+              </section>
+              <section class="settings-page" data-page="audio">
+                <label class="setting"><span>Gesamtlautstärke <output id="volume-output">70%</output></span><input id="volume" type="range" min="0" max="100" value="70" /></label>
+                <p class="setting-note">Klänge werden in Echtzeit synthetisiert. Es werden keine fremden Audiodateien verwendet.</p>
+              </section>
+              <section class="settings-page" data-page="accessibility">
+                <label class="setting toggle"><span><b>Hoher Kontrast</b><small>Verstärkt HUD und Konturen</small></span><input id="high-contrast" type="checkbox" /></label>
+                <label class="setting toggle"><span><b>Reduzierte Bewegung</b><small>Verringert Kamerawippen und Übergänge</small></span><input id="reduced-motion" type="checkbox" /></label>
+                <label class="setting toggle"><span><b>Geräusch-Untertitel</b><small>Zeigt wichtige Geräusche als Text</small></span><input id="subtitles" type="checkbox" checked /></label>
+                <label class="setting"><span>UI-Skalierung <output id="ui-scale-output">100%</output></span><input id="ui-scale" type="range" min="80" max="130" step="10" value="100" /></label>
+              </section>
+            </div>
+          </div>
+          <div class="dialog-actions"><button id="settings-done" value="default" class="primary">Übernehmen</button></div>
+        </form>
+      </dialog>
+
+      <section id="hud" aria-label="Spielanzeige">
+        <div class="top-hud">
+          <div id="biome-card" class="glass-card">
+            <span class="compass">N</span>
+            <div><b id="biome-name">Sonnenhain</b><small id="position-label">0 · 0 · 0</small></div>
+          </div>
+          <div id="day-card" class="glass-card">
+            <span id="day-icon">☀</span>
+            <div><b id="time-label">Morgen</b><small id="day-label">Tag 1</small></div>
+          </div>
+        </div>
+
+        <aside id="quest-card" class="glass-card">
+          <p class="eyebrow">EXPEDITION</p>
+          <b id="quest-title">Die erste Glut</b>
+          <span id="quest-description">Sammle 6 Emberholz.</span>
+          <div class="quest-progress"><i id="quest-progress-fill"></i></div>
+          <small id="quest-progress-label">0 / 6</small>
+        </aside>
+
+        <div id="reticle" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div id="target-label"></div>
+        <div id="mining-progress"><i></i></div>
+
+        <div id="vitals">
+          <div class="vital health" title="Lebenskraft"><span>◆</span><div><i id="health-fill"></i></div><b id="health-text">100</b></div>
+          <div class="vital hunger" title="Sättigung"><span>●</span><div><i id="hunger-fill"></i></div><b id="hunger-text">100</b></div>
+          <div class="vital stamina" title="Ausdauer"><span>»</span><div><i id="stamina-fill"></i></div><b id="stamina-text">100</b></div>
+          <div class="vital armor" title="Rüstungsschutz"><span>⬡</span><div><i id="armor-fill"></i></div><b id="armor-text">0</b></div>
+        </div>
+
+        <div id="hotbar" role="toolbar" aria-label="Schnellleiste"></div>
+        <div id="control-hints">
+          <span><kbd>Linksklick</kbd> abbauen / angreifen</span>
+          <span><kbd>Rechtsklick</kbd> platzieren / benutzen</span>
+          <span><kbd>E</kbd> Rucksack</span>
+        </div>
+        <div id="damage-vignette"></div>
+        <div id="sound-subtitle" role="status"></div>
+      </section>
+
+      <section id="inventory-panel" class="game-panel" aria-label="Rucksack">
+        <header>
+          <div>
+            <p class="eyebrow">AUSRÜSTUNG</p>
+            <h2>Expeditionsrucksack</h2>
+            <small id="content-summary">Inhalte werden geladen …</small>
+          </div>
+          <button id="inventory-close" class="icon-button" aria-label="Schliessen">×</button>
+        </header>
+        <div class="inventory-layout">
+          <div>
+            <div class="equipment-heading">
+              <h3>Angelegt</h3>
+              <span id="armor-total">0 Schutz</span>
+            </div>
+            <div id="equipment-grid" class="equipment-grid"></div>
+            <h3>Vorräte</h3>
+            <input id="inventory-search" class="inventory-search" type="search" placeholder="Gegenstände durchsuchen …" autocomplete="off" />
+            <nav class="inventory-filter" aria-label="Inventar filtern">
+              <button type="button" class="active" data-category="all">Alle</button>
+              <button type="button" data-category="block">Blöcke</button>
+              <button type="button" data-category="material">Material</button>
+              <button type="button" data-category="tool">Werkzeuge</button>
+              <button type="button" data-category="armor">Rüstung</button>
+              <button type="button" data-category="food">Nahrung</button>
+            </nav>
+            <div id="inventory-grid" class="inventory-grid"></div>
+            <p class="inventory-help">Klicke einen Gegenstand an, um ihn auf den gewählten Schnellleistenplatz zu legen. Rüstung wird direkt angelegt.</p>
+          </div>
+          <div>
+            <h3>Fertigung</h3>
+            <p class="section-copy">Verarbeite gefundene Materialien direkt im Feld.</p>
+            <div id="recipe-list" class="recipe-list"></div>
+            <details class="bestiary">
+              <summary>Bestiarium · 20 Kreaturen</summary>
+              <div id="bestiary-grid" class="bestiary-grid"></div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section id="pause-panel" class="game-panel compact-panel" aria-label="Pause">
+        <p class="eyebrow">EXPEDITION ANGEHALTEN</p>
+        <h2>Die Welt wartet.</h2>
+        <button id="resume-btn" class="primary">Weiter</button>
+        <button id="save-btn">Speichern</button>
+        <button id="pause-settings-btn">Einstellungen</button>
+        <button id="exit-btn" class="danger">Speichern & zum Hauptmenü</button>
+      </section>
+
+      <section id="death-panel" class="screen death-screen" aria-label="Expedition gescheitert">
+        <p class="eyebrow">DIE GLUT ERLISCHT</p>
+        <h2 id="death-title">Du bist gefallen.</h2>
+        <p id="death-copy">Aestra gibt dir noch eine Chance.</p>
+        <button id="respawn-btn" class="primary">Am Weltenkern erwachen</button>
+        <button id="death-exit-btn">Zum Hauptmenü</button>
+      </section>
+
+      <div id="toast-stack" aria-live="polite"></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

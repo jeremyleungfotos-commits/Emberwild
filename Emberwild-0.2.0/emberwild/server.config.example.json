@@ -1,0 +1,7 @@
+{
+  "purpose": "local-pwa-host",
+  "portEnvironmentVariable": "EMBERWILD_PORT",
+  "defaultHost": "127.0.0.1",
+  "defaultPort": 4173,
+  "multiplayerDedicatedServerImplemented": false
+}
